@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#080b10">
+<title>Execution — Standalone Interface</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--page:#080b10;--panel:#121922;--panel-border:#303b4a;--field:#19222d;--field-border:#2c3949;--text:#e8edf5;--muted:#8b98aa;--button:#172333;--button-border:#34465c;--button-active:#17345d;--button-active-border:#4c8fe8;--accent:#4d83c9}
+:root[data-theme="light"]{color-scheme:light;--page:#eef1f5;--panel:#ffffff;--panel-border:#d5dce5;--field:#f3f6f9;--field-border:#d7dfe8;--text:#1d2734;--muted:#667487;--button:#f4f7fa;--button-border:#cbd5e1;--button-active:#e3eefc;--button-active-border:#4d83c9;--accent:#4d83c9}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--page);color:var(--text);font-family:Inter,Arial,sans-serif}html{min-height:100dvh}body{min-height:100dvh}body{padding:env(safe-area-inset-top) 4px env(safe-area-inset-bottom)}
+.workspace{width:100%;min-height:calc(100vh - 24px);border:1px solid var(--panel-border);border-radius:15px;background:var(--panel);padding:18px;display:flex;flex-direction:column}
+.date{font-size:14px;line-height:18px;font-weight:700;margin:0 0 10px}
+.theme-button{appearance:none;border:1px solid var(--button-border);background:var(--button);color:var(--text);border-radius:7px;padding:6px 9px;font-size:12px;cursor:pointer;min-height:30px}
+.groups{display:flex;flex-direction:column;align-items:flex-start;gap:32px}.group{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.field-row{display:flex;align-items:center;gap:14px;width:auto;max-width:100%}
+.check{appearance:none;-webkit-appearance:none;width:35px;height:30px;flex:0 0 35px;margin:0;border:1px solid var(--field-border);border-radius:5px;background:var(--field);cursor:pointer;position:relative;outline:none}.check:checked{background:var(--accent);border-color:var(--accent)}.check:checked::after{content:"";position:absolute;left:11px;top:6px;width:8px;height:12px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}.check:focus-visible{box-shadow:0 0 0 3px rgba(72,134,204,.16)}.check:disabled{opacity:.65;cursor:wait}
+.text-block{width:312px;height:46px;min-height:46px;max-height:46px;resize:none;border:1px solid var(--field-border);border-radius:8px;background:var(--field);color:var(--text);padding:8px 10px;font:12px/1.4 Inter,Arial,sans-serif;outline:none;overflow:auto}.text-block:focus{outline:none}.text-block[readonly]{cursor:default;caret-color:transparent}
+
+.auth-wrap{display:none;position:fixed;inset:0;background:rgba(3,6,10,.78);backdrop-filter:blur(8px);z-index:10;align-items:center;justify-content:center;padding:20px}.auth-wrap.show{display:flex}.auth-card{width:min(360px,100%);border:1px solid var(--panel-border);border-radius:14px;background:var(--panel);padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.35)}.auth-title{font-size:17px;font-weight:700;margin:0 0 6px}.auth-sub{font-size:12px;color:var(--muted);margin:0 0 18px}.auth-tabs{display:flex;gap:8px;margin-bottom:16px}.auth-tab{flex:1;border:1px solid var(--button-border);border-radius:7px;background:var(--button);color:var(--text);padding:8px;cursor:pointer;font-size:12px}.auth-tab.active{border-color:var(--button-active-border);background:var(--button-active)}.auth-label{display:block;font-size:12px;margin:12px 0 6px}.auth-input{width:100%;border:1px solid var(--field-border);background:var(--field);color:var(--text);border-radius:7px;padding:10px;font:13px Arial;outline:none}.auth-input:focus{border-color:var(--accent)}.auth-submit{width:100%;margin-top:16px;border:1px solid var(--button-active-border);border-radius:8px;background:var(--button-active);color:#fff;padding:10px;font-weight:600;cursor:pointer}.auth-message{min-height:18px;margin-top:12px;color:var(--muted);font-size:12px;line-height:1.4}.account-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.signout{border:1px solid var(--button-border);background:var(--button);color:var(--muted);border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer}
+@media(max-width:440px){.workspace{padding:14px}.text-block{width:min(312px,calc(100vw - 85px));height:46px;min-height:46px}.field-row{gap:10px}.check{width:30px;flex-basis:30px}.check:checked::after{left:9px}}
+</style>
+</head>
+<body>
+<div class="auth-wrap" id="authWrap" aria-modal="true" role="dialog">
+ <div class="auth-card"><h1 class="auth-title">Execution</h1><p class="auth-sub">Sign in with the same Systems OS account to access shared data.</p>
+  <div class="auth-tabs"><button class="auth-tab active" id="loginTab" type="button">Log in</button><button class="auth-tab" id="signupTab" type="button">Create account</button></div>
+  <form id="authForm"><label class="auth-label" for="authEmail">Email</label><input class="auth-input" id="authEmail" type="email" autocomplete="email" required><label class="auth-label" for="authPassword">Password</label><input class="auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" required><button class="auth-submit" id="authSubmit" type="submit">Log in</button></form><div class="auth-message" id="authMessage" aria-live="polite"></div>
+ </div>
+</div>
+<main class="workspace" aria-label="Execution workspace">
+ <div class="account-row"><button class="theme-button" id="themeButton" type="button" aria-label="Toggle light and dark theme">☀ / ☾</button><button class="signout" id="signoutButton" type="button" style="display:none">Sign out</button></div>
+ <h1 class="date" id="dateLabel"></h1>
+ 
+ <section class="groups" aria-label="Execution notes">
+  <div class="group" aria-label="Group one"><div class="field-row"><input class="check" type="checkbox" aria-label="Mark text block 1 complete"><textarea class="text-block" aria-label="Task 1" readonly></textarea></div></div>
+  <div class="group" aria-label="Group two"><div class="field-row"><input class="check" type="checkbox" aria-label="Mark text block 2 complete"><textarea class="text-block" aria-label="Task 2" readonly></textarea></div><div class="field-row"><input class="check" type="checkbox" aria-label="Mark text block 3 complete"><textarea class="text-block" aria-label="Task 3" readonly></textarea></div></div>
+  <div class="group" aria-label="Group three"><div class="field-row"><input class="check" type="checkbox" aria-label="Mark text block 4 complete"><textarea class="text-block" aria-label="Task 4" readonly></textarea></div><div class="field-row"><input class="check" type="checkbox" aria-label="Mark text block 5 complete"><textarea class="text-block" aria-label="Task 5" readonly></textarea></div><div class="field-row"><input class="check" type="checkbox" aria-label="Mark text block 6 complete"><textarea class="text-block" aria-label="Task 6" readonly></textarea></div></div>
+ </section>
+ 
+</main>
+<script>
+(()=>{
+ 'use strict';
+ const SUPABASE_URL='https://tgrgfksbbcvgyinipxqo.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_qXwSi3Go5Zf1ShGbg0Lb_w_5YVNlt28';
+ const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+ const dateLabel=document.getElementById('dateLabel'), checks=[...document.querySelectorAll('.check')], fields=[...document.querySelectorAll('.text-block')];
+ const authWrap=document.getElementById('authWrap'), authForm=document.getElementById('authForm'), authEmail=document.getElementById('authEmail'), authPassword=document.getElementById('authPassword'), authMessage=document.getElementById('authMessage'), authSubmit=document.getElementById('authSubmit'), loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab'), signoutButton=document.getElementById('signoutButton'), themeButton=document.getElementById('themeButton');
+ let currentUser=null,loading=false,saving=false,authMode='login',loadFailed=false,confirmedChecked=[];
+ const localDate=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+ const dateKey=()=>{const d=localDate();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ const shiftDate=(date,days)=>{const d=new Date(`${date}T12:00:00`);d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ const normalizeDate=v=>String(v||'').match(/^(\d{4}-\d{2}-\d{2})/)?.[1]||'';
+ const labelForToday=()=>{const d=localDate();return `${d.toLocaleDateString('en-US',{month:'long',day:'numeric'})} - ${d.toLocaleDateString('en-US',{weekday:'long'})}`};
+ function authUi(on){authWrap.classList.toggle('show',on);signoutButton.style.display=on?'none':'inline-block';}
+ function setAuthMode(mode){authMode=mode;loginTab.classList.toggle('active',mode==='login');signupTab.classList.toggle('active',mode==='signup');authSubmit.textContent=mode==='login'?'Log in':'Create account';authMessage.textContent='';}
+ function applyTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem('execution-theme',theme);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#eef1f5':'#080b10');themeButton.textContent=theme==='light'?'☀ Light':'☾ Dark';}
+ themeButton.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
+ applyTheme(localStorage.getItem('execution-theme')==='light'?'light':'dark');
+ async function getTodayRow(){if(!client||!currentUser)throw new Error('Supabase session unavailable. Sign in to continue.');const day=dateKey();const {data,error}=await client.from('system_entries').select('entry_date,data').eq('user_id',currentUser.id).eq('system','Execution').gte('entry_date',shiftDate(day,-1)).lte('entry_date',shiftDate(day,1)).order('entry_date',{ascending:true});if(error)throw error;return (data||[]).find(row=>normalizeDate(row.entry_date)===day)||null;}
+ async function loadToday(){dateLabel.textContent=labelForToday();loading=true;loadFailed=false;try{const row=await getTodayRow();const payload=row?.data||{texts:[],checked:[]};const texts=Array.isArray(payload.texts)?payload.texts:[],checked=Array.isArray(payload.checked)?payload.checked:[];fields.forEach((f,i)=>f.value=texts[i]||'');confirmedChecked=checks.map((_,i)=>!!checked[i]);checks.forEach((c,i)=>c.checked=confirmedChecked[i]);}catch(err){loadFailed=true;console.error('Execution load failed:',err);fields.forEach(f=>f.value='');confirmedChecked=checks.map(()=>false);checks.forEach(c=>c.checked=false);}finally{loading=false;}}
+ async function persistCheckbox(index,desired){if(!currentUser||!client||loadFailed||saving)return false;saving=true;checks.forEach(c=>c.disabled=true);try{const row=await getTodayRow();const data=row?.data||{texts:fields.map(f=>f.value||''),checked:[]};const texts=Array.isArray(data.texts)?data.texts:fields.map(f=>f.value||'');const checked=checks.map((_,i)=>!!(Array.isArray(data.checked)?data.checked[i]:confirmedChecked[i]));checked[index]=desired;const {error}=await client.from('system_entries').upsert({user_id:currentUser.id,engine:'Productivity Engine',system:'Execution',entry_date:dateKey(),data:{...data,texts,checked}},{onConflict:'user_id,system,entry_date'});if(error)throw error;confirmedChecked=checked;checks.forEach((c,i)=>c.checked=confirmedChecked[i]);return true;}catch(err){console.error('Checkbox save failed:',err);checks.forEach((c,i)=>c.checked=confirmedChecked[i]);return false;}finally{saving=false;checks.forEach(c=>c.disabled=false);}}
+ async function handleAuthSubmit(e){e.preventDefault();authSubmit.disabled=true;authMessage.textContent=authMode==='login'?'Signing in…':'Creating account…';try{let result;if(authMode==='login')result=await client.auth.signInWithPassword({email:authEmail.value.trim(),password:authPassword.value});else result=await client.auth.signUp({email:authEmail.value.trim(),password:authPassword.value});if(result.error)throw result.error;if(authMode==='signup'&&!result.data?.session){authMessage.textContent='Account created. Check your email to confirm, then log in.';return;}currentUser=result.data.user;authUi(false);await loadToday();}catch(err){authMessage.textContent=err.message||'Authentication failed';}finally{authSubmit.disabled=false;}}
+ checks.forEach((c,i)=>c.addEventListener('change',async()=>{if(loading||saving)return;const desired=c.checked;c.checked=confirmedChecked[i];await persistCheckbox(i,desired);}));
+ loginTab.addEventListener('click',()=>setAuthMode('login'));signupTab.addEventListener('click',()=>setAuthMode('signup'));authForm.addEventListener('submit',handleAuthSubmit);signoutButton.addEventListener('click',async()=>{await client.auth.signOut();currentUser=null;confirmedChecked=checks.map(()=>false);checks.forEach(c=>c.checked=false);fields.forEach(f=>f.value='');authUi(true);});
+ async function init(){if(!client){authUi(true);return}try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data?.session?.user){currentUser=data.session.user;authUi(false);await loadToday()}else authUi(true)}catch(err){console.error('Auth init error:',err);authUi(true)}}
+ init();
+})();
+</script>
+</body>
+</html>
