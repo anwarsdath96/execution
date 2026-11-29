@@ -63,16 +63,18 @@ body.light-theme .auth-submit{background:var(--button-active);border-color:var(-
 
 /* Notion-style heading hierarchy for execution tasks */
 @media (max-width: 440px) {
-  .group:nth-child(1) .text-block { font-size: 24px !important; font-weight: 700; }
-  .group:nth-child(2) .text-block { font-size: 20px !important; font-weight: 600; }
-  .group:nth-child(3) .text-block { font-size: 16px !important; font-weight: 500; }
+  .group:nth-child(1) .text-block { font-size: 20px !important; font-weight: 700; }
+  .group:nth-child(2) .text-block { font-size: 18px !important; font-weight: 600; }
+  .group:nth-child(3) .text-block { font-size: 15px !important; font-weight: 500; }
 }
 @media (min-width: 441px) {
-  .group:nth-child(1) .text-block { font-size: 24px !important; font-weight: 700; }
-  .group:nth-child(2) .text-block { font-size: 20px !important; font-weight: 600; }
-  .group:nth-child(3) .text-block { font-size: 16px !important; font-weight: 500; }
+  .group:nth-child(1) .text-block { font-size: 20px !important; font-weight: 700; }
+  .group:nth-child(2) .text-block { font-size: 18px !important; font-weight: 600; }
+  .group:nth-child(3) .text-block { font-size: 15px !important; font-weight: 500; }
 }
 
+/* Requested task font sizes and completed-task strikethrough */
+.field-row.completed .text-block{text-decoration:line-through}
 /* Hide empty task rows and any group with no populated tasks */
 .field-row.empty{display:none!important}
 .group.empty{display:none!important}
@@ -122,13 +124,14 @@ body.light-theme{background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUh
  function setStatus(msg,tone='normal'){status.textContent=msg;status.style.color=tone==='error'?'#ef6b75':tone==='success'?'#64c995':''}
  function markDirty(){if(loading)return;dirty=true;setStatus('Unsaved changes')}
  function updateEmptyVisibility(){document.querySelectorAll('.group').forEach(group=>{const rows=[...group.querySelectorAll('.field-row')];rows.forEach(row=>{const field=row.querySelector('.text-block');row.classList.toggle('empty',!field||!field.value.trim())});group.classList.toggle('empty',rows.every(row=>row.classList.contains('empty')));});}
+ function updateCompletedStyles(){checks.forEach((check,i)=>{const row=check.closest('.field-row');if(row)row.classList.toggle('completed',check.checked);});}
  function authUi(on){authWrap.classList.toggle('show',on);signoutButton.style.display=on?'none':'inline-block';}
  function setAuthMode(mode){authMode=mode;loginTab.classList.toggle('active',mode==='login');signupTab.classList.toggle('active',mode==='signup');authSubmit.textContent=mode==='login'?'Log in':'Create account';authMessage.textContent='';}
  async function getExecutionData(day){if(!client||!currentUser)throw new Error('Supabase session unavailable. Sign in to continue.');const {data,error}=await client.from('system_entries').select('entry_date,data').eq('user_id',currentUser.id).eq('system','Execution').gte('entry_date',shiftDate(day,-1)).lte('entry_date',shiftDate(day,1)).order('entry_date',{ascending:true});if(error)throw error;const row=(data||[]).find(r=>normalizeDate(r.entry_date)===day);return row?.data||{texts:[],checked:[]};}
- async function loadDay(offset){selectedOffset=offset;dateLabel.textContent=labelFor(offset);dayButtons.forEach((b,i)=>b.classList.toggle('active',i===offset));loading=true;dirty=false;loadFailed=false;setStatus('Loading…');try{const payload=await getExecutionData(dateKey(offset));const texts=Array.isArray(payload.texts)?payload.texts:[],checked=Array.isArray(payload.checked)?payload.checked:[];fields.forEach((f,i)=>f.value=texts[i]||'');checks.forEach((c,i)=>c.checked=!!checked[i]);updateEmptyVisibility();setStatus('Loaded · Ctrl + Enter to save');}catch(err){loadFailed=true;console.error('Execution load failed:',err);setStatus(err.message||'Load failed','error');}finally{loading=false;dirty=false;}}
+ async function loadDay(offset){selectedOffset=offset;dateLabel.textContent=labelFor(offset);dayButtons.forEach((b,i)=>b.classList.toggle('active',i===offset));loading=true;dirty=false;loadFailed=false;setStatus('Loading…');try{const payload=await getExecutionData(dateKey(offset));const texts=Array.isArray(payload.texts)?payload.texts:[],checked=Array.isArray(payload.checked)?payload.checked:[];fields.forEach((f,i)=>f.value=texts[i]||'');checks.forEach((c,i)=>c.checked=!!checked[i]);updateEmptyVisibility();updateCompletedStyles();setStatus('Loaded · Ctrl + Enter to save');}catch(err){loadFailed=true;console.error('Execution load failed:',err);setStatus(err.message||'Load failed','error');}finally{loading=false;dirty=false;}}
  async function saveDay(){if(!currentUser||!client){setStatus('Not authenticated','error');return false}if(loadFailed){setStatus('Load failed. Reload before saving to avoid overwriting data.','error');return false}if(saving){saveAgain=true;return false}saving=true;const day=dateKey(selectedOffset),payload={texts:fields.map(f=>f.value||''),checked:checks.map(c=>!!c.checked)};setStatus('Saving…');try{const {error}=await client.from('system_entries').upsert({user_id:currentUser.id,engine:'Productivity Engine',system:'Execution',entry_date:day,data:payload},{onConflict:'user_id,system,entry_date'});if(error)throw error;dirty=false;setStatus('Saved successfully','success');return true}catch(err){console.error('Execution save failed:',err);setStatus(err.message||'Save failed','error');return false}finally{saving=false;if(saveAgain){saveAgain=false;await saveDay();}}}
  async function handleAuthSubmit(e){e.preventDefault();authSubmit.disabled=true;authMessage.textContent=authMode==='login'?'Signing in…':'Creating account…';try{let result;if(authMode==='login')result=await client.auth.signInWithPassword({email:authEmail.value.trim(),password:authPassword.value});else result=await client.auth.signUp({email:authEmail.value.trim(),password:authPassword.value});if(result.error)throw result.error;if(authMode==='signup'&&!result.data?.session){authMessage.textContent='Account created. Check your email to confirm, then log in.';return;}currentUser=result.data.user;authUi(false);await loadDay(0);}catch(err){authMessage.textContent=err.message||'Authentication failed';}finally{authSubmit.disabled=false}}
- fields.forEach(f=>f.addEventListener('input',markDirty));checks.forEach(c=>c.addEventListener('change',()=>{markDirty();saveDay()}));todayBtn.addEventListener('click',()=>loadDay(0));tomorrowBtn.addEventListener('click',()=>loadDay(1));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!authWrap.classList.contains('show')){e.preventDefault();saveDay()}});loginTab.addEventListener('click',()=>setAuthMode('login'));signupTab.addEventListener('click',()=>setAuthMode('signup'));authForm.addEventListener('submit',handleAuthSubmit);signoutButton.addEventListener('click',async()=>{await client.auth.signOut();currentUser=null;dirty=false;authUi(true);setStatus('Signed out')});
+ fields.forEach(f=>f.addEventListener('input',markDirty));checks.forEach(c=>c.addEventListener('change',()=>{updateCompletedStyles();markDirty();saveDay()}));todayBtn.addEventListener('click',()=>loadDay(0));tomorrowBtn.addEventListener('click',()=>loadDay(1));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!authWrap.classList.contains('show')){e.preventDefault();saveDay()}});loginTab.addEventListener('click',()=>setAuthMode('login'));signupTab.addEventListener('click',()=>setAuthMode('signup'));authForm.addEventListener('submit',handleAuthSubmit);signoutButton.addEventListener('click',async()=>{await client.auth.signOut();currentUser=null;dirty=false;authUi(true);setStatus('Signed out')});
  async function init(){if(!client){setStatus('Supabase client unavailable. Check connection.','error');authUi(true);return}try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data?.session?.user){currentUser=data.session.user;authUi(false);await loadDay(0)}else authUi(true)}catch(err){console.error('Auth init error:',err);setStatus(err.message||'Auth error','error');authUi(true)}}
  const themeToggle=document.getElementById('themeToggle');
  const savedTheme=localStorage.getItem('execution-theme');
