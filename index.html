@@ -10,13 +10,14 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--page);color:var(--text);font-family:Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100dvh;overflow-x:hidden;overflow-y:auto;background:linear-gradient(180,#0b121b 0%,#080d13 65%,#080d13 100%)}
 .workspace{width:100%;min-height:100dvh;border:0;border-radius:0;background:transparent;padding:0 16px 28px;display:flex;flex-direction:column;overflow:visible}
 .account-row{position:absolute;top:20px;right:18px;z-index:5;margin:0;display:flex;align-items:center;gap:5px}.signout{border:1px solid rgba(220,235,245,.25);background:rgba(15,25,38,.55);backdrop-filter:blur(12px);color:var(--muted);border-radius:8px;padding:0 10px;height:32px;font-size:10px;cursor:pointer}
-.header-area{position:relative;margin:0 -16px 0;padding:48px 22px 120px;min-height:340px;overflow:hidden;background:linear-gradient(180,rgba(3,9,17,.08),rgba(3,9,17,.15) 35%,#07111e 100%),radial-gradient(ellipse at 70% 78%,#ffb77a 0%,#e57c69 6%,#5e7188 22%,transparent 42%),linear-gradient(165deg,#101f31 0%,#253a51 45%,#0b1422 80%);isolation:isolate;}
+.header-area{position:relative;margin:0 -16px 0;padding:60px 22px 120px;min-height:340px;overflow:hidden;background:linear-gradient(180,rgba(3,9,17,.08),rgba(3,9,17,.15) 35%,#07111e 100%),radial-gradient(ellipse at 70% 78%,#ffb77a 0%,#e57c69 6%,#5e7188 22%,transparent 42%),linear-gradient(165deg,#101f31 0%,#253a51 45%,#0b1422 80%);isolation:isolate;}
 .header-background-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;z-index:0;display:block;}
 .header-image-overlay{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180,rgba(5,12,20,.12) 0%,rgba(5,12,20,.18) 40%,rgba(5,12,20,.55) 75%,rgba(8,13,19,0.95) 100%);}
 .header-area:before,.header-area:after{content:none!important;display:none!important;}
-.date-wrap{position:relative;z-index:2;margin:36px 70px 0 0;}
+.date-wrap{position:relative;z-index:2;margin:48px 70px 0 0;transform:translateY(18px);}
 .date{font-size:clamp(26px,7.2vw,34px);line-height:1.15;font-weight:750;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.25);margin:0;}
 .weekday{font-size:clamp(18px,5vw,22px);line-height:1.2;font-weight:400;letter-spacing:-.2px;text-shadow:0 2px 8px rgba(0,0,0,.2);margin:6px 0 0 0;opacity:.9;}
+.quote{position:relative;z-index:2;margin:18px 80px 0 0;transform:translateY(18px);max-width:78%;font-size:clamp(13px,3.6vw,15.5px);line-height:1.45;font-weight:400;color:rgba(255,255,255,.94);text-shadow:0 1px 8px rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6);letter-spacing:.1px;}
 .refresh-btn{position:absolute;bottom:48px;right:22px;z-index:3;width:36px;height:36px;border-radius:10px;border:1px solid rgba(220,235,245,.25);background:rgba(15,25,38,.55);backdrop-filter:blur(12px);color:var(--text);font-size:18px;display:grid;place-items:center;cursor:pointer;padding:0;}
 .refresh-btn:active{transform:scale(0.96);}
 .theme-toggle{position:static;z-index:4;width:32px;height:32px;border-radius:8px;border:1px solid rgba(220,235,245,.25);background:rgba(15,25,38,.55);color:var(--text);font-size:16px;display:grid;place-items:center;backdrop-filter:blur(12px);padding:0;cursor:pointer}
@@ -57,9 +58,12 @@ body.light-theme .auth-submit{background:var(--button-active);border-color:var(-
  .workspace{padding:0 13px 22px}
  .account-row{top:20px;right:15px}
  .signout{padding:0 9px;height:32px;font-size:9px;border-radius:8px}
- .header-area{padding:38px 18px 90px;min-height:260px;margin:0 -13px 0}
+ .header-area{padding:50px 18px 90px;min-height:260px;margin:0 -13px 0}
+ .date-wrap{transform:translateY(18px)}
+ .quote{transform:translateY(18px)}
  .date{font-size:clamp(22px,6.2vw,28px);letter-spacing:-.35px}
  .weekday{font-size:clamp(16px,4.6vw,20px)}
+ .quote{margin:14px 60px 0 0;font-size:clamp(12.5px,3.4vw,14.5px);max-width:82%;}
  .refresh-btn{bottom:36px;right:16px;width:32px;height:32px;font-size:16px;border-radius:8px;}
  .theme-toggle{width:32px;height:32px;border-radius:8px;font-size:16px}
  .groups{gap:10px;margin-top:-30px}
@@ -74,7 +78,7 @@ body.light-theme .auth-submit{background:var(--button-active);border-color:var(-
  .text-block{height:38px;min-height:38px;max-height:38px;font-size:16px;line-height:38px;padding:0;transform:none;align-self:center;overflow:hidden;font-family:Arial,sans-serif}
  .group:nth-child(1) .text-block{height:42px;min-height:42px;max-height:42px;line-height:42px;padding:0;transform:none}
 }
-@media(max-height:700px) and (max-width:440px){.header-area{min-height:200px;padding-top:32px;padding-bottom:70px}.group:nth-child(1) .field-row{min-height:98px}.group:nth-child(1) .text-block{height:42px;min-height:42px;max-height:42px;line-height:42px;transform:none}.groups{gap:8px;margin-top:-24px}.group{padding:7px}.field-row{min-height:48px;padding:6px 8px}.check{width:30px;height:30px;flex-basis:30px}.text-block{box-sizing:border-box;height:34px;min-height:34px;max-height:34px;margin:0;padding:0;line-height:34px;font-size:15px;transform:none;font-family:Arial,sans-serif}}
+@media(max-height:700px) and (max-width:440px){.header-area{min-height:200px;padding-top:44px;padding-bottom:70px}.group:nth-child(1) .field-row{min-height:98px}.group:nth-child(1) .text-block{height:42px;min-height:42px;max-height:42px;line-height:42px;transform:none}.groups{gap:8px;margin-top:-24px}.group{padding:7px}.field-row{min-height:48px;padding:6px 8px}.check{width:30px;height:30px;flex-basis:30px}.text-block{box-sizing:border-box;height:34px;min-height:34px;max-height:34px;margin:0;padding:0;line-height:34px;font-size:15px;transform:none;font-family:Arial,sans-serif}}
 
 /* Notion-style heading hierarchy for execution tasks */
 @media (max-width: 440px) {
@@ -119,6 +123,7 @@ body.light-theme .header-area{background-color:#203247;background-image:linear-g
    <h1 class="date" id="dateLabel"></h1>
    <div class="weekday" id="weekdayLabel"></div>
   </div>
+  <div class="quote" id="quoteLabel"></div>
   <button class="refresh-btn" id="refreshButton" type="button" aria-label="Refresh">↻</button>
 </section>
  <nav class="controls" aria-label="Date selection"><button class="day-button active" id="todayButton" type="button">Today</button><button class="day-button" id="tomorrowButton" type="button">Tomorrow</button></nav>
@@ -135,7 +140,43 @@ body.light-theme .header-area{background-color:#203247;background-image:linear-g
  const SUPABASE_URL='https://tgrgfksbbcvgyinipxqo.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_qXwSi3Go5Zf1ShGbg0Lb_w_5YVNlt28';
  const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
- const dateLabel=document.getElementById('dateLabel'), weekdayLabel=document.getElementById('weekdayLabel'), todayBtn=document.getElementById('todayButton'), tomorrowBtn=document.getElementById('tomorrowButton'), status=document.getElementById('saveStatus'), refreshButton=document.getElementById('refreshButton');
+ const dateLabel=document.getElementById('dateLabel'), weekdayLabel=document.getElementById('weekdayLabel'), quoteLabel=document.getElementById('quoteLabel'), todayBtn=document.getElementById('todayButton'), tomorrowBtn=document.getElementById('tomorrowButton'), status=document.getElementById('saveStatus'), refreshButton=document.getElementById('refreshButton');
+ const quotes=[
+  "Thought can explain the world. Action is what allows you to participate in it.",
+  "Thinking about change is not change. Preparing for change is not change. Action is change.",
+  "The world is understood through thought, but experienced and transformed through action.",
+  "An idea that never becomes action remains a possibility, not a reality.",
+  "Thought creates the intention. Action gives it existence.",
+  "Nothing moves until something moves.",
+  "The world doesn't change because you understand it. It changes because you act upon it.",
+  "Every meaningful change begins when intention becomes behaviour.",
+  "Change is not an event you wait for; it is a consequence you produce.",
+  "Action is the force that converts potential into reality.",
+  "The future is not shaped by what you intend to do, but by what you actually do.",
+  "Reality is the ultimate feedback loop. Action is how you access it.",
+  "You cannot learn the full truth of a system by observing it from the outside. You must interact with it.",
+  "Action turns assumptions into evidence.",
+  "You don't discover what works by thinking about it. You discover it by testing it against reality.",
+  "Every action is an experiment; every outcome is information.",
+  "You act to learn, learn to adapt, and adapt to improve.",
+  "Movement creates momentum. Momentum creates movement.",
+  "Action breaks inertia; repetition builds momentum; momentum changes outcomes.",
+  "You don't need clarity on the entire path. You need enough clarity to take the next step.",
+  "Progress is rarely the product of one extraordinary action, but the accumulation of ordinary actions.",
+  "The smallest action has an advantage over the greatest intention: it exists.",
+  "Life does not happen in the realm of intention. It happens in the realm of action.",
+  "You are not merely what you think, believe, or intend. You are what you repeatedly do.",
+  "Existence is passive until you engage; possibility becomes reality through action.",
+  "To act is to enter into a negotiation with reality—and reality always responds.",
+  "The world is not changed by the observer, but by the participant.",
+  "Action is the point at which consciousness meets reality and begins to alter it.",
+  "Reality does not respond to intentions. It responds to actions.",
+  "Thinking creates possibilities. Action creates consequences.",
+  "Action is the bridge between what is imagined and what is real.",
+  "Only action produces change in reality.",
+  "Action turns assumptions into evidence, potential into reality, and intention into change."
+ ];
+ function updateQuote(){const period=Math.floor(Date.now()/(1000*60*60*3));const quote=quotes[period%quotes.length]||'';quoteLabel.textContent=quote?`\"${quote}\"`:'';}
  const dayButtons=[todayBtn,tomorrowBtn], fields=[...document.querySelectorAll('.text-block')], checks=[...document.querySelectorAll('.check')];
  const authWrap=document.getElementById('authWrap'), authForm=document.getElementById('authForm'), authEmail=document.getElementById('authEmail'), authPassword=document.getElementById('authPassword'), authMessage=document.getElementById('authMessage'), authSubmit=document.getElementById('authSubmit'), loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab'), signoutButton=document.getElementById('signoutButton');
  let selectedOffset=0,currentUser=null,dirty=false,loading=false,saving=false,saveAgain=false,authMode='login',loadFailed=false;
@@ -150,11 +191,11 @@ body.light-theme .header-area{background-color:#203247;background-image:linear-g
  function authUi(on){authWrap.classList.toggle('show',on);signoutButton.style.display=on?'none':'inline-block';}
  function setAuthMode(mode){authMode=mode;loginTab.classList.toggle('active',mode==='login');signupTab.classList.toggle('active',mode==='signup');authSubmit.textContent=mode==='login'?'Log in':'Create account';authMessage.textContent='';}
  async function getExecutionData(day){if(!client||!currentUser)throw new Error('Supabase session unavailable. Sign in to continue.');const {data,error}=await client.from('system_entries').select('entry_date,data').eq('user_id',currentUser.id).eq('system','Execution').gte('entry_date',shiftDate(day,-1)).lte('entry_date',shiftDate(day,1)).order('entry_date',{ascending:true});if(error)throw error;const row=(data||[]).find(r=>normalizeDate(r.entry_date)===day);return row?.data||{texts:[],checked:[]};}
- async function loadDay(offset){selectedOffset=offset;updateDateLabels(offset);dayButtons.forEach((b,i)=>b.classList.toggle('active',i===offset));loading=true;dirty=false;loadFailed=false;setStatus('Loading…');try{const payload=await getExecutionData(dateKey(offset));const texts=Array.isArray(payload.texts)?payload.texts:[],checked=Array.isArray(payload.checked)?payload.checked:[];fields.forEach((f,i)=>f.value=texts[i]||'');checks.forEach((c,i)=>c.checked=!!checked[i]);updateEmptyVisibility();setStatus('Loaded · Ctrl + Enter to save');}catch(err){loadFailed=true;console.error('Execution load failed:',err);setStatus(err.message||'Load failed','error');}finally{loading=false;dirty=false;}}
+ async function loadDay(offset){selectedOffset=offset;updateDateLabels(offset);updateQuote();dayButtons.forEach((b,i)=>b.classList.toggle('active',i===offset));loading=true;dirty=false;loadFailed=false;setStatus('Loading…');try{const payload=await getExecutionData(dateKey(offset));const texts=Array.isArray(payload.texts)?payload.texts:[],checked=Array.isArray(payload.checked)?payload.checked:[];fields.forEach((f,i)=>f.value=texts[i]||'');checks.forEach((c,i)=>c.checked=!!checked[i]);updateEmptyVisibility();setStatus('Loaded · Ctrl + Enter to save');}catch(err){loadFailed=true;console.error('Execution load failed:',err);setStatus(err.message||'Load failed','error');}finally{loading=false;dirty=false;}}
  async function saveDay(){if(!currentUser||!client){setStatus('Not authenticated','error');return false}if(loadFailed){setStatus('Load failed. Reload before saving to avoid overwriting data.','error');return false}if(saving){saveAgain=true;return false}saving=true;const day=dateKey(selectedOffset),payload={texts:fields.map(f=>f.value||''),checked:checks.map(c=>!!c.checked)};setStatus('Saving…');try{const {error}=await client.from('system_entries').upsert({user_id:currentUser.id,engine:'Productivity Engine',system:'Execution',entry_date:day,data:payload},{onConflict:'user_id,system,entry_date'});if(error)throw error;dirty=false;setStatus('Saved successfully','success');return true}catch(err){console.error('Execution save failed:',err);setStatus(err.message||'Save failed','error');return false}finally{saving=false;if(saveAgain){saveAgain=false;await saveDay();}}}
  async function handleAuthSubmit(e){e.preventDefault();authSubmit.disabled=true;authMessage.textContent=authMode==='login'?'Signing in…':'Creating account…';try{let result;if(authMode==='login')result=await client.auth.signInWithPassword({email:authEmail.value.trim(),password:authPassword.value});else result=await client.auth.signUp({email:authEmail.value.trim(),password:authPassword.value});if(result.error)throw result.error;if(authMode==='signup'&&!result.data?.session){authMessage.textContent='Account created. Check your email to confirm, then log in.';return;}currentUser=result.data.user;authUi(false);await loadDay(0);}catch(err){authMessage.textContent=err.message||'Authentication failed';}finally{authSubmit.disabled=false}}
  fields.forEach(f=>f.addEventListener('input',markDirty));checks.forEach(c=>c.addEventListener('change',()=>{markDirty();saveDay()}));todayBtn.addEventListener('click',()=>loadDay(0));tomorrowBtn.addEventListener('click',()=>loadDay(1));refreshButton.addEventListener('click',()=>loadDay(selectedOffset));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!authWrap.classList.contains('show')){e.preventDefault();saveDay()}});loginTab.addEventListener('click',()=>setAuthMode('login'));signupTab.addEventListener('click',()=>setAuthMode('signup'));authForm.addEventListener('submit',handleAuthSubmit);signoutButton.addEventListener('click',async()=>{await client.auth.signOut();currentUser=null;dirty=false;authUi(true);setStatus('Signed out')});
- async function init(){if(!client){setStatus('Supabase client unavailable. Check connection.','error');authUi(true);return}try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data?.session?.user){currentUser=data.session.user;authUi(false);await loadDay(0)}else authUi(true)}catch(err){console.error('Auth init error:',err);setStatus(err.message||'Auth error','error');authUi(true)}}
+ async function init(){if(!client){setStatus('Supabase client unavailable. Check connection.','error');authUi(true);return}try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data?.session?.user){currentUser=data.session.user;authUi(false);updateQuote();await loadDay(0)}else{authUi(true);updateQuote();}}catch(err){console.error('Auth init error:',err);setStatus(err.message||'Auth error','error');authUi(true);updateQuote();}}
  const themeToggle=document.getElementById('themeToggle');
  const savedTheme=localStorage.getItem('execution-theme');
  if(savedTheme==='light'){document.body.classList.add('light-theme');themeToggle.textContent='☀';}
