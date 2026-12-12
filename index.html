@@ -228,9 +228,13 @@ body:not(.data-loading) .workspace {
   "Only action produces change in reality.",
   "Action turns assumptions into evidence, potential into reality, and intention into change."
  ];
- let currentQuoteIndex=Math.floor(Date.now()/(1000*60*60*3))%quotes.length;
-  function updateQuote(){const quote=quotes[currentQuoteIndex]||'';quoteLabel.textContent=quote ? `"${quote}"` : '';}
-  function refreshQuote(event){if(event){event.preventDefault();event.stopPropagation();}const button=document.getElementById('quoteRefreshButton'),icon=document.getElementById('quoteRefreshIcon');if(!button||!icon||button.disabled)return;button.disabled=true;icon.classList.remove('spin-once');void icon.offsetWidth;icon.classList.add('spin-once');const finishRefresh=()=>{icon.removeEventListener('animationend',finishRefresh);icon.classList.remove('spin-once');if(quotes.length>1){currentQuoteIndex=(currentQuoteIndex+1)%quotes.length;}updateQuote();button.disabled=false;};icon.addEventListener('animationend',finishRefresh,{once:true});}
+ let currentQuoteIndex = parseInt(localStorage.getItem('executionQuoteIndex') || '0', 10);
+ if (isNaN(currentQuoteIndex) || currentQuoteIndex < 0 || currentQuoteIndex >= quotes.length) {
+  currentQuoteIndex = 0;
+  localStorage.setItem('executionQuoteIndex', String(currentQuoteIndex));
+ }
+ function updateQuote(){const quote=quotes[currentQuoteIndex]||'';quoteLabel.textContent=quote ? `"${quote}"` : '';}
+ function refreshQuote(event){if(event){event.preventDefault();event.stopPropagation();}const button=document.getElementById('quoteRefreshButton'),icon=document.getElementById('quoteRefreshIcon');if(!button||!icon||button.disabled)return;button.disabled=true;icon.classList.remove('spin-once');void icon.offsetWidth;icon.classList.add('spin-once');const finishRefresh=()=>{icon.removeEventListener('animationend',finishRefresh);icon.classList.remove('spin-once');if(quotes.length>1){currentQuoteIndex=(currentQuoteIndex+1)%quotes.length;localStorage.setItem('executionQuoteIndex', String(currentQuoteIndex));}updateQuote();button.disabled=false;};icon.addEventListener('animationend',finishRefresh,{once:true});}
  const dayButtons=[todayBtn,tomorrowBtn], fields=[...document.querySelectorAll('.text-block')], checks=[...document.querySelectorAll('.check')];
  const authWrap=document.getElementById('authWrap'), authForm=document.getElementById('authForm'), authEmail=document.getElementById('authEmail'), authPassword=document.getElementById('authPassword'), authMessage=document.getElementById('authMessage'), authSubmit=document.getElementById('authSubmit'), loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab'), signoutButton=document.getElementById('signoutButton');
  let selectedOffset=0,currentUser=null,dirty=false,loading=false,saving=false,saveAgain=false,authMode='login',loadFailed=false;
