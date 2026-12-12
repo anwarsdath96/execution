@@ -114,6 +114,17 @@ body.tomorrow-view .text-block{pointer-events:none;}
 /* Requested: checkbox controls scaled to 0.8x across every task group */
 .check{width:24px!important;height:24px!important;flex:0 0 24px!important;border-radius:6.4px!important;border-width:1.6px!important}
 .check:checked::after{left:7.2px!important;top:4px!important;width:5.6px!important;height:8.8px!important;border-width:0 1.6px 1.6px 0!important}
+
+/* Smooth first paint / mobile launch: keep workspace invisible until labels + data are ready */
+body.data-loading .workspace {
+  opacity: 0;
+  visibility: hidden;
+}
+body:not(.data-loading) .workspace {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease;
+}
 </style>
 </head>
 <body class="data-loading">
@@ -126,7 +137,7 @@ body.tomorrow-view .text-block{pointer-events:none;}
 <main class="workspace" aria-label="Execution workspace">
  <div class="account-row"><button class="signout" id="signoutButton" type="button" style="display:none">Log out</button></div>
  <section class="header-area">
-    <img class="header-background-image" id="dailyBackgroundImage" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=85" alt="" aria-hidden="true" loading="eager" fetchpriority="high" onerror="this.style.display='none'">
+    <img class="header-background-image" id="dailyBackgroundImage" src="" alt="" aria-hidden="true" loading="eager" fetchpriority="high" onerror="this.style.display='none'">
   <div class="header-image-overlay" aria-hidden="true"></div>
   <div class="digital-clock" id="digitalClock" aria-label="Current local time"><span class="clock-main" id="clockMain">00:00</span><span class="clock-seconds" id="clockSeconds">00</span><span class="clock-meridiem" id="clockMeridiem">AM</span></div>
   <div class="date-wrap">
@@ -153,7 +164,7 @@ body.tomorrow-view .text-block{pointer-events:none;}
  const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
  const dateLabel=document.getElementById('dateLabel'), weekdayLabel=document.getElementById('weekdayLabel'), quoteLabel=document.getElementById('quoteLabel'), todayBtn=document.getElementById('todayButton'), tomorrowBtn=document.getElementById('tomorrowButton'), status=document.getElementById('saveStatus'), refreshButton=document.getElementById('refreshButton'), refreshIcon=document.getElementById('refreshIcon'), tomorrowViewButton=document.getElementById('tomorrowViewButton');
  const digitalClock=document.getElementById('digitalClock'), clockMain=document.getElementById('clockMain'), clockSeconds=document.getElementById('clockSeconds'), clockMeridiem=document.getElementById('clockMeridiem');
- function updateDigitalClock(){const now=new Date(),hours=now.getHours(),hour12=hours%12||12;clockMain.textContent=String(hour12).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');clockSeconds.textContent=String(now.getSeconds()).padStart(2,'0');clockMeridiem.textContent=hours>=12?'PM':'AM';digitalClock.setAttribute('aria-label',`Current local time ${clockMain.textContent}:${clockSeconds.textContent} ${clockMeridiem.textContent}`);}
+ function updateDigitalClock(){const now=new Date(),hours=now.getHours(),hour12=hours%12||12;clockMain.textContent=String(hour12).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');clockSeconds.textContent=String(now.getSeconds()).padStart(2,'0');clockMeridiem.textContent=hours>=12?'PM':'AM';digitalClock.setAttribute('aria-label', `Current local time ${clockMain.textContent}:${clockSeconds.textContent} ${clockMeridiem.textContent}`);}
  updateDigitalClock();setInterval(updateDigitalClock,1000);
  // Stable daily background rotation: one curated Unsplash landscape per local calendar day.
  // The same image remains in use for the entire day and changes on the next local date.
@@ -171,10 +182,10 @@ body.tomorrow-view .text-block{pointer-events:none;}
  function applyDailyBackground(){
   if(!dailyBackgroundImage)return;
   const now=new Date();
-  const localDateKey=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const localDateKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   const dayNumber=Math.floor(new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()/86400000);
   const photoId=dailyBackgrounds[((dayNumber%dailyBackgrounds.length)+dailyBackgrounds.length)%dailyBackgrounds.length];
-  dailyBackgroundImage.src=`https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=1600&q=85`;
+  dailyBackgroundImage.src = `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=1600&q=85`;
   dailyBackgroundImage.dataset.backgroundDate=localDateKey;
  }
  applyDailyBackground();
@@ -218,7 +229,7 @@ body.tomorrow-view .text-block{pointer-events:none;}
   "Action turns assumptions into evidence, potential into reality, and intention into change."
  ];
  let currentQuoteIndex=Math.floor(Date.now()/(1000*60*60*3))%quotes.length;
-  function updateQuote(){const quote=quotes[currentQuoteIndex]||'';quoteLabel.textContent=quote?`\"${quote}\"`:'';}
+  function updateQuote(){const quote=quotes[currentQuoteIndex]||'';quoteLabel.textContent=quote ? `"${quote}"` : '';}
   function refreshQuote(event){if(event){event.preventDefault();event.stopPropagation();}const button=document.getElementById('quoteRefreshButton'),icon=document.getElementById('quoteRefreshIcon');if(!button||!icon||button.disabled)return;button.disabled=true;icon.classList.remove('spin-once');void icon.offsetWidth;icon.classList.add('spin-once');const finishRefresh=()=>{icon.removeEventListener('animationend',finishRefresh);icon.classList.remove('spin-once');if(quotes.length>1){currentQuoteIndex=(currentQuoteIndex+1)%quotes.length;}updateQuote();button.disabled=false;};icon.addEventListener('animationend',finishRefresh,{once:true});}
  const dayButtons=[todayBtn,tomorrowBtn], fields=[...document.querySelectorAll('.text-block')], checks=[...document.querySelectorAll('.check')];
  const authWrap=document.getElementById('authWrap'), authForm=document.getElementById('authForm'), authEmail=document.getElementById('authEmail'), authPassword=document.getElementById('authPassword'), authMessage=document.getElementById('authMessage'), authSubmit=document.getElementById('authSubmit'), loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab'), signoutButton=document.getElementById('signoutButton');
@@ -227,7 +238,7 @@ body.tomorrow-view .text-block{pointer-events:none;}
  const completionTimers=new Map();
  function clearCompletionAnimation(check){const timer=completionTimers.get(check);if(timer)clearTimeout(timer);completionTimers.delete(check);check.classList.remove('animating-complete');check.closest('.field-row')?.classList.remove('animating-complete');}
  function setCompletedVisual(check,completed){check.classList.toggle('completed',completed);check.classList.remove('animating-complete');check.closest('.field-row')?.classList.remove('animating-complete');}
- function setStrikeGeometry(check){const row=check.closest('.field-row'),field=check.nextElementSibling;if(!row||!field)return;const style=getComputedStyle(field),span=document.createElement('span');span.textContent=field.value||'';span.style.cssText=`position:absolute;visibility:hidden;white-space:pre;font:${style.font};letter-spacing:${style.letterSpacing}`;document.body.appendChild(span);const width=Math.ceil(span.getBoundingClientRect().width);span.remove();row.style.setProperty('--strike-left',`${field.offsetLeft}px`);row.style.setProperty('--strike-top',`${field.offsetTop+field.offsetHeight/2}px`);row.style.setProperty('--strike-width',`${width}px`);}
+ function setStrikeGeometry(check){const row=check.closest('.field-row'),field=check.nextElementSibling;if(!row||!field)return;const style=getComputedStyle(field),span=document.createElement('span');span.textContent=field.value||'';span.style.cssText=`position:absolute;visibility:hidden;white-space:pre;font:${style.font};letter-spacing:${style.letterSpacing}`;document.body.appendChild(span);const width=Math.ceil(span.getBoundingClientRect().width);span.remove();row.style.setProperty('--strike-left', `${field.offsetLeft}px`);row.style.setProperty('--strike-top', `${field.offsetTop+field.offsetHeight/2}px`);row.style.setProperty('--strike-width', `${width}px`);}
  function handleCheckboxChange(check){if(tomorrowView)return;clearCompletionAnimation(check);if(check.checked){setStrikeGeometry(check);check.classList.add('animating-complete');check.closest('.field-row')?.classList.add('animating-complete');const timer=setTimeout(()=>{completionTimers.delete(check);check.classList.remove('animating-complete');check.closest('.field-row')?.classList.remove('animating-complete');check.classList.add('completed');markDirty();saveDay();},3000);completionTimers.set(check,timer);}else{check.classList.remove('completed');markDirty();saveDay();}}
  const inTomorrowWindow=()=>{const now=new Date();return now.getHours()>=21&&now.getHours()<24;};
  function updateTomorrowButton(){const allowed=inTomorrowWindow();tomorrowViewButton.classList.toggle('show',allowed);if(!allowed&&tomorrowView){loadDay(0,false);}tomorrowViewButton.textContent=tomorrowView?'Today':'Tomorrow';}
@@ -244,13 +255,8 @@ body.tomorrow-view .text-block{pointer-events:none;}
  function setAuthMode(mode){authMode=mode;loginTab.classList.toggle('active',mode==='login');signupTab.classList.toggle('active',mode==='signup');authSubmit.textContent=mode==='login'?'Log in':'Create account';authMessage.textContent='';}
  async function getExecutionData(day){if(!client||!currentUser)throw new Error('Supabase session unavailable. Sign in to continue.');const {data,error}=await client.from('system_entries').select('entry_date,data').eq('user_id',currentUser.id).eq('system','Execution').gte('entry_date',shiftDate(day,-1)).lte('entry_date',shiftDate(day,1)).order('entry_date',{ascending:true});if(error)throw error;const row=(data||[]).find(r=>normalizeDate(r.entry_date)===day);return row?.data||{texts:[],checked:[]};}
  let loadRequestId=0;
- async function loadDay(offset,targetTomorrowView=tomorrowView){const requestId=++loadRequestId;loading=true;loadFailed=false;try{const targetDate=dateKey(offset);const payload=await getExecutionData(targetDate);if(requestId!==loadRequestId)return;const texts=Array.isArray(payload.texts)?payload.texts:[],checked=Array.isArray(payload.checked)?payload.checked:[];/* Commit all visible changes together only after data is ready. */fields.forEach((f,i)=>f.value=texts[i]||'');checks.forEach((c,i)=>{clearCompletionAnimation(c);c.checked=!!checked[i];setCompletedVisual(c,!!checked[i]);});selectedOffset=offset;tomorrowView=!!targetTomorrowView;document.body.classList.toggle('tomorrow-view',tomorrowView);updateDateLabels(offset);updateQuote();dayButtons.forEach((b,i)=>b.classList.toggle('active',i===offset));tomorrowViewButton.textContent=tomorrowView?'Today':'Tomorrow';updateEmptyVisibility();document.body.classList.remove('data-loading');setStatus('Loaded · Ctrl + Enter to save');dirty=false;}catch(err){if(requestId!==loadRequestId)return;loadFailed=true;console.error('Execution load failed:',err);setStatus(err.message||'Load failed','error');}finally{if(requestId===loadRequestId)loading=false;}}
+ async function loadDay(offset,targetTomorrowView=tomorrowView){const requestId=++loadRequestId;loading=true;loadFailed=false;try{const targetDate=dateKey(offset);const payload=await getExecutionData(targetDate);if(requestId!==loadRequestId)return;const texts=Array.isArray(payload.texts)?payload.texts:[],checked=Array.isArray(payload.checked)?payload.checked:[];/* Commit all visible changes together only after data is ready. */fields.forEach((f,i)=>f.value=texts[i]||'');checks.forEach((c,i)=>{clearCompletionAnimation(c);c.checked=!!checked[i];setCompletedVisual(c,!!checked[i]);});selectedOffset=offset;tomorrowView=!!targetTomorrowView;document.body.classList.toggle('tomorrow-view',tomorrowView);updateDateLabels(offset);updateQuote();dayButtons.forEach((b,i)=>b.classList.toggle('active',i===offset));tomorrowViewButton.textContent=tomorrowView?'Today':'Tomorrow';updateEmptyVisibility();document.body.classList.remove('data-loading');setStatus('Loaded · Ctrl + Enter to save');dirty=false;}catch(err){if(requestId!==loadRequestId)return;loadFailed=true;console.error('Execution load failed:',err);setStatus(err.message||'Load failed','error');document.body.classList.remove('data-loading');}finally{if(requestId===loadRequestId)loading=false;}}
  async function saveDay(){if(tomorrowView){setStatus('Tomorrow view is read-only');return false}if(!currentUser||!client){setStatus('Not authenticated','error');return false}if(loadFailed){setStatus('Load failed. Reload before saving to avoid overwriting data.','error');return false}if(saving){saveAgain=true;return false}saving=true;const day=dateKey(selectedOffset),payload={texts:fields.map(f=>f.value||''),checked:checks.map(c=>!!c.checked)};setStatus('Saving…');try{const {error}=await client.from('system_entries').upsert({user_id:currentUser.id,engine:'Productivity Engine',system:'Execution',entry_date:day,data:payload},{onConflict:'user_id,system,entry_date'});if(error)throw error;dirty=false;setStatus('Saved successfully','success');return true}catch(err){console.error('Execution save failed:',err);setStatus(err.message||'Save failed','error');return false}finally{saving=false;if(saveAgain){saveAgain=false;await saveDay();}}}
  async function handleAuthSubmit(e){e.preventDefault();authSubmit.disabled=true;authMessage.textContent=authMode==='login'?'Signing in…':'Creating account…';try{let result;if(authMode==='login')result=await client.auth.signInWithPassword({email:authEmail.value.trim(),password:authPassword.value});else result=await client.auth.signUp({email:authEmail.value.trim(),password:authPassword.value});if(result.error)throw result.error;if(authMode==='signup'&&!result.data?.session){authMessage.textContent='Account created. Check your email to confirm, then log in.';return;}currentUser=result.data.user;authUi(false);await loadDay(0);}catch(err){authMessage.textContent=err.message||'Authentication failed';}finally{authSubmit.disabled=false}}
  fields.forEach(f=>f.addEventListener('input',markDirty));checks.forEach(c=>c.addEventListener('change',()=>handleCheckboxChange(c)));todayBtn.addEventListener('click',()=>loadDay(0));tomorrowBtn.addEventListener('click',()=>loadDay(1));refreshButton.addEventListener('click',()=>{refreshIcon.classList.remove('spin-once');void refreshIcon.offsetWidth;refreshIcon.classList.add('spin-once');loadDay(selectedOffset);});tomorrowViewButton.addEventListener('click',toggleTomorrowView);document.getElementById('quoteRefreshButton').addEventListener('click',refreshQuote);setInterval(updateTomorrowButton,60000);updateTomorrowButton();document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!authWrap.classList.contains('show')){e.preventDefault();saveDay()}});loginTab.addEventListener('click',()=>setAuthMode('login'));signupTab.addEventListener('click',()=>setAuthMode('signup'));authForm.addEventListener('submit',handleAuthSubmit);signoutButton.addEventListener('click',async()=>{await client.auth.signOut();currentUser=null;dirty=false;authUi(true);setStatus('Signed out')});
- async function init(){if(!client){setStatus('Supabase client unavailable. Check connection.','error');authUi(true);return}try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data?.session?.user){currentUser=data.session.user;authUi(false);updateQuote();await loadDay(0)}else{authUi(true);updateQuote();}}catch(err){console.error('Auth init error:',err);setStatus(err.message||'Auth error','error');authUi(true);updateQuote();}}
-init();
-})();
-</script>
-</body>
-</html>
+ async function init(){if(!client){setStatus('Supabase client unavailable. Check connection.','error');authUi(true);document.body.classList.remove('data-loading');return}try{const {data,error}=await client.auth.getSession();if(error)throw 
